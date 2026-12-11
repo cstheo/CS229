@@ -9,23 +9,24 @@
 
 ## 指数分布族（Exponential Family）
 
+> **明确假设对象：** GLM 中的指数族分布是对**条件输出分布 $p(y\mid x;\theta)$** 做假设，**绝不对输入特征 $x$ 的分布做任何假设**（对 $p(x\mid y)$ 建模属于下一讲生成式模型）。
+
 若某概率分布可写成如下标准形式，则称其属于指数分布族：
 
 $$
-p(y;\eta)=b(y)\exp\bigl(\eta^T T(y)-a(\eta)\bigr)
+p(y;\eta)=b(y)\exp\bigl(\eta^T T(y)-a(\eta)\bigr)=\frac{b(y)e^{\eta^T T(y)}}{e^{a(\eta)}}
 $$
 
-- $\eta$：**自然参数（Natural / Canonical Parameter）**。
-- $T(y)$：**充分统计量**（多数 GLM 中 $T(y)=y$）。
-- $b(y)$：基础测度；$a(\eta)$：**对数配分函数（Log-partition Function）**，用于归一化使积分/求和等于 $1$。
-
-对数配分函数满足极其优美的矩生成恒等式：
+- **$b(y)$（基础测度）：** 旋钮归零（$\eta=0$）时的分布“默认底稿”，决定 $y$ 的合法取值范围（支撑集）与固有权重；因不含 $\eta$，优化求导时消失。
+- **$T(y)$（充分统计量）：** 分布的“可控抓手 / 自由度”（如固定方差高斯 $T(y)=y$ 只能平移，均值方差均未知的高斯 $T(y)=(y,y^2)^T$ 可同时控位置与胖瘦；多分类为 one-hot 向量 $e_y$）。
+- **$\eta$（自然参数）：** 施加在底稿上的**指数倾斜旋钮**，取值无界（恰好适配 $\eta=\theta^Tx$）；调大 $\eta$ 会单调把概率质量推向 $T(y)$ 更大的方向。
+- **$a(\eta)$（对数配分函数）：** 等于 $\log Z(\eta)$，强行把归一化总面积拉回 $1$；同时像“DNA 编码本”一样生成分布各阶矩（可选的离散/尺度参数 $\phi$ 如高斯的 $\sigma^2$ 仅缩放方差，不改变均值与 MLE 最优 $\theta^*$）：
 
 $$
 \nabla_\eta a(\eta)=\mathbb E[T(y);\eta],\qquad \nabla_\eta^2 a(\eta)=\operatorname{Cov}(T(y);\eta)\succeq 0
 $$
 
-由于协方差矩阵恒半正定，$a(\eta)$ 必为凸函数——这直接保证了**所有规范 GLM 的负对数似然关于 $\theta$ 均是凸函数**。
+- **哪些常见分布不属于指数族？（看清边界）：** ① 取值边界依赖参数的分布（如 $\operatorname{Uniform}(a,b)$）；② 重尾分布（柯西、学生 $t$-分布、均值未知的拉普拉斯分布）；③ 混合分布（如高斯混合模型 GMM——混合后失去全局凸性，需用 EM 算法）。*(Pitman–Koopman–Darmois 定理表明正则条件下只有指数族拥有固定维充分统计量。)*
 
 ![左：常见指数族的规范响应函数，将线性打分映射为条件期望。右：GLM 统一构建管线及其共享的梯度更新律。](../figures/glm-exponential-family.png)
 
@@ -48,18 +49,27 @@ $$
 | 计数 $\{0,1,2,\dots\}$ | 泊松 $\operatorname{Poisson}(\lambda)$ | $\eta=\log\lambda$ | $g(\eta)=e^{\eta}=e^{\theta^Tx}$ | 泊松回归 |
 | 多类别 $\{1,\dots,K\}$ | 类别分布 $\operatorname{Categorical}(\phi)$ | $\eta_k=\log(\phi_k/\phi_K)$ | $g(\eta)_k=\frac{e^{\eta_k}}{\sum_j e^{\eta_j}}$ | Softmax 回归 |
 
-## 统一的 MLE 梯度公式
+## 统一的 MLE 损失、梯度与全局凸性证明
 
-对单样本 $(x,y)$（设 $T(y)=y,\;\eta=\theta^Tx$），对数似然为 $\ell(\theta)=\log b(y)+\theta^Tx\,y-a(\theta^Tx)$。应用链式法则并代入 $a'(\eta)=h_\theta(x)$，立得：
+对训练集 $\{(x^{(i)},y^{(i)})\}_{i=1}^m$（设 $\eta_i=\theta^Tx^{(i)}$），去掉与 $\theta$ 无关的 $\log b(y^{(i)})$ 并加负号，得到**全 GLM 家族统一的负对数似然损失母版**（将对应 $a(\eta)$ 代入即分别还原 MSE、BCE、Softmax CE 与泊松 NLL）：
 
 $$
-\boxed{\nabla_\theta \ell(\theta)=\bigl(y-h_\theta(x)\bigr)x}
+J_{\text{GLM}}(\theta)=\sum_{i=1}^m\Bigl[a(\theta^Tx^{(i)})-(\theta^Tx^{(i)})^TT(y^{(i)})\Bigr]
 $$
+
+以 $T(y)=y$ 为例求一阶梯度与二阶参数 Hessian（注意是对**参数 $\theta$** 求二阶导，而非对 $y$）：
+
+$$
+\boxed{\nabla_\theta J_{\text{GLM}}(\theta)=\sum_{i=1}^m\bigl(h_\theta(x^{(i)})-y^{(i)}\bigr)x^{(i)},\qquad
+H(\theta)=\nabla_\theta^2 J_{\text{GLM}}(\theta)=\sum_{i=1}^m a''(\eta_i)\,x^{(i)}x^{(i)T}}
+$$
+
+对任意非零向量 $v\in\mathbb R^d$，有 $v^TH(\theta)v=\sum_{i=1}^m\underbrace{a''(\eta_i)}_{\text{方差}\ge 0}(x^{(i)T}v)^2\ge 0$，即 **$H(\theta)\succeq 0$ 处处半正定**——一步证明所有规范 GLM 损失关于 $\theta$ **全局凸**（开口向上的光滑大碗，任意驻点皆为全局最优）。
 
 ## 核心洞察
 
 - **Sigmoid 与 Softmax 并非凭空拍脑袋：** 一旦为二值或多类目标选定伯努利/类别分布并令 $\eta=\theta^Tx$，数学上必然唯一导出 Sigmoid 与 Softmax。
-- **免费获得的全局凸性：** $\nabla^2 a(\eta)=\operatorname{Cov}(T(y))\succeq 0$ 保证规范 GLM 的最大似然估计永无局部极小陷阱。
-- **面对新业务目标的建模方法论：** 遇到计数（如到达请求数）、正实数等待延迟等非标准目标时，只需按取值域匹配相应指数族分布，即可成套写出合理输出层与交叉熵/NLL 损失。
+- **分布选择如何联动整个模型：** 换一个指数族分布（换 $a(\eta)$）会同时唯一决定输出激活 $h_\theta=\nabla_\eta a$ 与损失函数 $J_{\text{GLM}}$，却始终免费保留“全局凸”与“误差 $\times$ 输入”统一梯度律。
+- **直通现代深度学习与 LLM：** 深度神经网络本质上是“前面多层非线性自动学特征 $\phi_\theta(x)$ + **最后一层接一个 GLM 输出头**”（回归头 MSE、多标签/DPO 头 Sigmoid+BCE、LLM 词表预测头 Softmax+CE）。
 
 *基于 CS229 Spring 2026 官方讲义（`sources/notes.pdf`，Ch. 3）与公开录像整理。*

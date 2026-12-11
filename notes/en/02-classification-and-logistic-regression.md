@@ -17,7 +17,7 @@ $$
 
 Maximizing the log-likelihood $\ell(\theta)=\sum_{i=1}^n \log p(y^{(i)}\mid x^{(i)};\theta)$ drops the constants independent of $\theta$ and reduces directly to minimizing $\frac12\sum_{i=1}^n(\theta^Tx^{(i)}-y^{(i)})^2$:
 
-- **Least squares = MLE under Gaussian noise.** The noise variance $\sigma^2$ cancels from the argmax of $\theta$.
+- **Least squares = MLE under Gaussian noise:** following the 4-step MLE pipeline (write per-sample density $\to$ multiply i.i.d. likelihood $\to$ take $\log$ $\to$ drop constants and negate), $\ell(\theta)=m\log\frac{1}{\sqrt{2\pi}\sigma}-\frac{1}{2\sigma^2}\sum_i(y^{(i)}-\theta^Tx^{(i)})^2$, so $\sigma^2$ cancels from $\arg\max_\theta$. Adding a zero-mean Gaussian prior $\theta\sim\mathcal N(0,\tau^2I)$ turns MLE into MAP and produces **$\ell_2$ regularization / weight decay** (a Laplace prior yields $\ell_1$).
 - **Locally weighted regression (LWR)** handles nonlinear trends non-parametrically by fitting a local linear model around each query $x$ with weights $w^{(i)}=\exp\!\bigl(-\|x^{(i)}-x\|_2^2/(2\tau^2)\bigr)$, minimizing $\sum_i w^{(i)}(y^{(i)}-\theta^Tx^{(i)})^2$. Small bandwidth $\tau$ overfits; large $\tau$ underfits. Unlike parametric models, LWR must retain the entire training set at query time.
 
 ## Binary classification and logistic regression
@@ -28,19 +28,19 @@ $$
 h_\theta(x)=g(\theta^Tx)=\frac{1}{1+e^{-\theta^Tx}},\qquad g'(z)=g(z)\bigl(1-g(z)\bigr)
 $$
 
-Model $y\mid x;\theta \sim \operatorname{Bernoulli}(h_\theta(x))$, i.e. $p(y\mid x;\theta)=h_\theta(x)^y(1-h_\theta(x))^{1-y}$. Maximizing log-likelihood $\ell(\theta)$ is equivalent to minimizing **binary cross-entropy** $-\ell(\theta)$:
+Model $y\mid x;\theta \sim \operatorname{Bernoulli}(h_\theta(x))$, i.e. $p(y\mid x;\theta)=h_\theta(x)^y(1-h_\theta(x))^{1-y}$. Maximizing log-likelihood $\ell(\theta)$ is equivalent to minimizing **binary cross-entropy (BCE)** $-\ell(\theta)$:
 
 $$
 \ell(\theta)=\sum_{i=1}^{n}\Bigl[y^{(i)}\log h_\theta(x^{(i)})+(1-y^{(i)})\log\bigl(1-h_\theta(x^{(i)})\bigr)\Bigr]
 $$
 
-Differentiating with $g'(z)=g(z)(1-g(z))$ cancels the denominator cleanly, giving the **gradient ascent** rule:
+- **Why BCE instead of Sigmoid + MSE?** Sigmoid paired with MSE is **non-convex** and suffers **vanishing gradients** when confidently wrong ($g'(z)\approx 0$); BCE's $-\log$ produces a $\frac{1}{h(1-h)}$ factor that cancels $g'(z)=h(1-h)$ cleanly, heavily penalizing confident errors and yielding the clean **gradient ascent** rule:
 
 $$
 \boxed{\theta_j\leftarrow \theta_j+\alpha\bigl(y^{(i)}-h_\theta(x^{(i)})\bigr)x_j^{(i)}}
 $$
 
-Although syntactically identical to LMS, $h_\theta(x)$ is nonlinear here. Because $-\ell(\theta)$ is **convex**, gradient ascent (or minimizing NLL) has no spurious local optima.
+Although syntactically identical to LMS, $h_\theta(x)$ is nonlinear here. Because $-\ell(\theta)$ is **globally convex** ($H=X^TDX\succeq 0$), there are no spurious local minima, while the decision boundary $h_\theta(x)=0.5\iff \theta^Tx=0$ remains a **linear hyperplane**.
 
 ![Left: sigmoid probability curve and its derivative peaking at z=0. Right: linear decision boundary and probability contours in 2D feature space.](../figures/classification-logistic.png)
 
@@ -54,8 +54,14 @@ Although syntactically identical to LMS, $h_\theta(x)$ is nonlinear here. Becaus
 | **Logistic** | $p(y=1\mid x)=\sigma(\theta^Tx)$ | Binary cross-entropy (convex) | Calibrated binary probabilities; linear boundary $\theta^Tx=0$ |
 | **Softmax** | $p(y=c\mid x)=\frac{e^{\theta_c^Tx}}{\sum_{k=1}^K e^{\theta_k^Tx}}$ | Cross-entropy $\ell_{\mathrm{ce}}(z,y)=-\log\operatorname{softmax}(z)_y$ | Standard multi-class and LLM next-token output head |
 
-- **Softmax over-parameterization:** subtracting a constant vector from all $\theta_1,\dots,\theta_K$ leaves probabilities unchanged, so one class vector can be fixed to $0$ (or regularized with weight decay).
+- **Softmax over-parameterization & stability:** subtracting a constant vector from all $\theta_1,\dots,\theta_K$ leaves probabilities unchanged, so one class vector can be fixed to $0$ (or regularized with weight decay). In code, always compute **safe softmax** $\operatorname{softmax}(z-\max_j z_j)$ to prevent floating-point overflow.
 - **Newton's method (second-order optimization):** finds roots of $\nabla\ell(\theta)=0$ via $\theta\leftarrow\theta-H^{-1}\nabla\ell(\theta)$, where $H_{jk}=\frac{\partial^2\ell}{\partial\theta_j\partial\theta_k}$. It converges quadratically in very few steps when $d$ is small, but inverting the $d\times d$ Hessian costs $O(d^3)$—prohibitive for high-dimensional neural networks.
+
+### Etymology, relationship, and LLM-era roles of Sigmoid and Softmax
+- **Names & connection:** **Sigmoid** (Greek *sigma* + *-oid*, "S-shaped curve") is simply the $K=2$ case of Softmax ($\operatorname{softmax}(z,0)_1=\sigma(z)$). **Softmax** is a smooth, differentiable **soft-argmax** (with temperature $\operatorname{softmax}(z/T)$, $T\to 0^+$ recovers hard `argmax` while $T\to\infty$ approaches uniform; the smooth approximation to $\max_j z_j$ itself is Log-Sum-Exp $\log\sum_j e^{z_j}$).
+- **Modern DL / LLM roles:**
+  - **Sigmoid** is no longer used as a deep hidden activation (max derivative $0.25$ causes vanishing gradients), but dominates **differentiable gating** (LSTMs, modern LLM **SiLU / SwiGLU** via $x\cdot\sigma(x)$), **multi-label (non-exclusive) classification**, and **RLHF / DPO** pairwise preference loss $\sigma(r(x,y_w)-r(x,y_l))$.
+  - **Softmax** powers the **LLM vocabulary head (LM head)**, **Transformer self-attention** (whose row-wise normalization bottleneck motivated Online Softmax and FlashAttention), **MoE routing**, and **CLIP / InfoNCE** contrastive learning.
 
 ## Core insights
 

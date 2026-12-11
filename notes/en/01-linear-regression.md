@@ -55,11 +55,13 @@ $$
 | SGD           | $b=1$               | Cheap steps; noisy gradient                   |
 | Mini-batch GD | $1<b<m$             | Parallel computation; averages gradient noise |
 
+> **Textbook vs. PyTorch naming:** strictly, **SGD means $b=1$**; in PyTorch (`torch.optim.SGD`) and modern DL papers, "SGD" is routinely shorthand for **Mini-batch SGD** (any random subset $b<m$ yields an unbiased stochastic gradient while saturating GPU matrix-multiply throughput).
+
 **Loop:** initialize weights → shuffle → take a batch → predict → average gradients → update → repeat. One **epoch** is one pass through the training set.
 
 - Compute every coordinate from the **same old weights**.
-- Small $\alpha$: slow progress. Large $\alpha$: possible divergence.
-- Squared-error linear regression is convex; there are no spurious local minima. SGD steps can increase the full training loss.
+- Small $\alpha$: slow progress. Large $\alpha$ (above the Hessian ceiling $2/\lambda_{\max}$): oscillation or divergence.
+- Squared-error linear regression is **globally convex** ($H=\frac1m X^TX\succeq 0$); there are no spurious local minima, though individual SGD steps can temporarily increase full training loss.
 
 ## Matrix form and direct solution
 
@@ -69,6 +71,11 @@ $$
 \nabla J(\theta)=\frac1mX^T(X\theta-y),\qquad X^TX\theta^*=X^Ty
 $$
 
-If $X$ has full column rank, $\theta^*=(X^TX)^{-1}X^Ty$. In code, use a least-squares solver.
+If $X$ has full column rank, $\theta^*=(X^TX)^{-1}X^Ty$. In code, use a QR/SVD least-squares solver rather than forming $(X^TX)^{-1}$ explicitly.
+
+## Core insights
+
+- **Iterative vs. closed-form scaling:** normal equations need no learning rate, but cost $O(d^3)$; once $d$ is large or the model is nonlinear, mini-batch GD is the only scalable path.
+- **Geometry meets statistics:** $X^T(y-X\theta^*)=0$ is orthogonal projection onto $\mathcal C(X)$, and the next lecture proves MSE is simultaneously MLE under Gaussian noise (adding a zero-mean Gaussian prior $\theta\sim\mathcal N(0,\tau^2I)$ turns MLE into MAP and yields $\ell_2$ regularization / weight decay).
 
 *Based on the retrieved recording transcript and public course notes. Spring 2026 slides require Stanford access.*

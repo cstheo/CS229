@@ -12,7 +12,7 @@ Course materials, bilingual study notes, mathematical foundations, and problem s
 - `notes/` — Symmetric bilingual study notes ([portal](notes/README.md)):
   - `notes/en/` — English course notes (`00`–`16`) and 10-chapter [Mathematics Foundations](notes/en/math-foundations/README.md).
   - `notes/zh/` — Chinese mirror notes (`00`–`16`) and 10-chapter [数学基础指南](notes/zh/math-foundations/README.md).
-  - `notes/figures/` — 23 shared diagrams referenced by both English and Chinese notes.
+  - `notes/figures/` — 24 shared diagrams referenced by both English and Chinese notes.
 - `ps1/` — Problem Set 1: Gradient descent convergence, locally weighted regression, feature maps, double descent, and implicit regularization.
 - `ps2/` — Problem Set 2: Logistic regression stability, GLM convexity, Poisson regression, imbalanced classification, simple neural nets, and MNIST.
 - `ps3/` — Problem Set 3: Semi-supervised EM, $k$-means clustering, PCA, and decision trees.
@@ -52,10 +52,11 @@ Quick math refresher: [00 · Calculus & Linear Algebra Prerequisites](notes/en/0
 | 02 | I · Supervised | Classification, probabilistic regression, and logistic regression | Ch. 1 §§1.3–1.4, Ch. 2 | [EN](notes/en/02-classification-and-logistic-regression.md) · [中文](notes/zh/02-classification-and-logistic-regression.md) | [L3](https://www.youtube.com/watch?v=uJF_gL3jhxI) |
 | 03 | I · Supervised | Exponential family and generalized linear models (GLMs) | Ch. 3 | [EN](notes/en/03-generalized-linear-models.md) · [中文](notes/zh/03-generalized-linear-models.md) | [L4](https://www.youtube.com/watch?v=8gVi4Rk21Eg) |
 | 04 | I · Supervised | Generative learning: GDA and Naive Bayes | Ch. 4 | [EN](notes/en/04-generative-learning-algorithms.md) · [中文](notes/zh/04-generative-learning-algorithms.md) | [L5](https://www.youtube.com/watch?v=zRdE8A4UZes) |
-| 05 | I · Supervised | Kernel methods and support vector machines (SVM) | Ch. 5–6 | [EN](notes/en/05-kernels-and-svm.md) · [中文](notes/zh/05-kernels-and-svm.md) | [Playlist](https://www.youtube.com/playlist?list=PLaqpC4kq8Gpw) |
+| 05 | I · Supervised | Kernel methods and support vector machines (SVM) | Ch. 5–6 | [EN](notes/en/05-kernels-and-svm.md) · [中文](notes/zh/05-kernels-and-svm.md) | *(Omitted in Spring 2026)* |
+| 05b | I · Supervised | Dataset splits, cross-validation, and practical ML advice | Ch. 9 §9.3 & ML Advice | [EN](notes/en/05b-dataset-splits-and-ml-advice.md) · [中文](notes/zh/05b-dataset-splits-and-ml-advice.md) | [L6](https://www.youtube.com/watch?v=llnEgyyuYkQ&list=PLaqpC4kq8Gpw&index=6) |
 | 06 | II · Deep Learning | Neural networks: architectures and modern modules | Ch. 7 §§7.1–7.3 | [EN](notes/en/06-neural-networks-architecture.md) · [中文](notes/zh/06-neural-networks-architecture.md) | [L7](https://www.youtube.com/watch?v=fRM41w9jzQo) |
 | 07 | II · Deep Learning | Backpropagation, vectorization, and optimization (SGD/AdamW) | Ch. 7 §§7.4–7.5 | [EN](notes/en/07-backpropagation-and-optimization.md) · [中文](notes/zh/07-backpropagation-and-optimization.md) | [L8](https://www.youtube.com/watch?v=ne2ngVAoMG8) |
-| 08 | III · Generalization | Generalization, bias–variance, double descent, and regularization | Ch. 8–9 | [EN](notes/en/08-generalization-and-regularization.md) · [中文](notes/zh/08-generalization-and-regularization.md) | [L6](https://www.youtube.com/watch?v=llnEgyyuYkQ) |
+| 08 | III · Generalization | Generalization, bias–variance, double descent, and regularization | Ch. 8–9 | [EN](notes/en/08-generalization-and-regularization.md) · [中文](notes/zh/08-generalization-and-regularization.md) | [L6](https://www.youtube.com/watch?v=llnEgyyuYkQ&list=PLaqpC4kq8Gpw&index=6) |
 | 09 | IV · Unsupervised | $k$-means clustering, EM algorithms, and VAEs | Ch. 10–11 | [EN](notes/en/09-clustering-em-and-vae.md) · [中文](notes/zh/09-clustering-em-and-vae.md) | [L9](https://www.youtube.com/watch?v=bSmIGBCoffA) · [L10](https://www.youtube.com/watch?v=sUS-eTa0l6s) |
 | 10 | IV · Unsupervised | Dimensionality reduction: PCA and ICA | Ch. 12–13 | [EN](notes/en/10-dimensionality-reduction-pca-and-ica.md) · [中文](notes/zh/10-dimensionality-reduction-pca-and-ica.md) | [L10](https://www.youtube.com/watch?v=sUS-eTa0l6s) |
 | 11 | V · Gen & Foundation | Diffusion models (DDPM and reverse-time SDE) | Ch. 14 | [EN](notes/en/11-diffusion-models.md) · [中文](notes/zh/11-diffusion-models.md) | [L11](https://www.youtube.com/watch?v=dqUMCzWjZSI) |

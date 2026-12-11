@@ -18,10 +18,11 @@
 | 02 | Part I · 监督学习 | [分类问题、概率解释与逻辑回归](02-classification-and-logistic-regression.md) | [EN](../en/02-classification-and-logistic-regression.md) | Ch. 1 §§1.3–1.4, Ch. 2 | [L3](https://www.youtube.com/watch?v=uJF_gL3jhxI) | ★ 核心 |
 | 03 | Part I · 监督学习 | [广义线性模型（GLM）](03-generalized-linear-models.md) | [EN](../en/03-generalized-linear-models.md) | Ch. 3 | [L4](https://www.youtube.com/watch?v=8gVi4Rk21Eg) | 视野 |
 | 04 | Part I · 监督学习 | [生成式学习：GDA 与朴素贝叶斯](04-generative-learning-algorithms.md) | [EN](../en/04-generative-learning-algorithms.md) | Ch. 4 | [L5](https://www.youtube.com/watch?v=zRdE8A4UZes) | 视野 |
-| 05 | Part I · 监督学习 | [核方法与支持向量机（SVM）](05-kernels-and-svm.md) | [EN](../en/05-kernels-and-svm.md) | Ch. 5–6 | [播放列表](https://www.youtube.com/playlist?list=PLaqpC4kq8Gpw) | 视野 |
+| 05 | Part I · 监督学习 | [核方法与支持向量机（SVM）](05-kernels-and-svm.md) | [EN](../en/05-kernels-and-svm.md) | Ch. 5–6 | *（2026 春季课表未讲授）* | 视野 |
+| 05b | Part I · 监督学习 | [数据集划分与机器学习实战建议](05b-dataset-splits-and-ml-advice.md) | [EN](../en/05b-dataset-splits-and-ml-advice.md) | Ch. 9 §9.3 & ML Advice | [L6](https://www.youtube.com/watch?v=llnEgyyuYkQ&list=PLaqpC4kq8Gpw&index=6) | ★ 核心 |
 | 06 | Part II · 深度学习 | [神经网络：架构与现代核心模块](06-neural-networks-architecture.md) | [EN](../en/06-neural-networks-architecture.md) | Ch. 7 §§7.1–7.3 | [L7](https://www.youtube.com/watch?v=fRM41w9jzQo) | ★ 核心 |
 | 07 | Part II · 深度学习 | [反向传播、向量化与优化器](07-backpropagation-and-optimization.md) | [EN](../en/07-backpropagation-and-optimization.md) | Ch. 7 §§7.4–7.5 | [L8](https://www.youtube.com/watch?v=ne2ngVAoMG8) | ★ 核心 |
-| 08 | Part III · 泛化理论 | [泛化理论、双下降现象与正则化](08-generalization-and-regularization.md) | [EN](../en/08-generalization-and-regularization.md) | Ch. 8–9 | [L6](https://www.youtube.com/watch?v=llnEgyyuYkQ) | ★ 核心 |
+| 08 | Part III · 泛化理论 | [泛化理论、双下降现象与正则化](08-generalization-and-regularization.md) | [EN](../en/08-generalization-and-regularization.md) | Ch. 8–9 | [L6](https://www.youtube.com/watch?v=llnEgyyuYkQ&list=PLaqpC4kq8Gpw&index=6) | ★ 核心 |
 | 09 | Part IV · 无监督学习 | [k-Means、EM 算法与 VAE](09-clustering-em-and-vae.md) | [EN](../en/09-clustering-em-and-vae.md) | Ch. 10–11 | [L9](https://www.youtube.com/watch?v=bSmIGBCoffA) · [L10](https://www.youtube.com/watch?v=sUS-eTa0l6s) | 视野 |
 | 10 | Part IV · 无监督学习 | [降维方法：PCA 与 ICA](10-dimensionality-reduction-pca-and-ica.md) | [EN](../en/10-dimensionality-reduction-pca-and-ica.md) | Ch. 12–13 | [L10](https://www.youtube.com/watch?v=sUS-eTa0l6s) | 视野 |
 | 11 | Part V · 生成与基础模型 | [扩散模型（Diffusion Models）](11-diffusion-models.md) | [EN](../en/11-diffusion-models.md) | Ch. 14 | [L11](https://www.youtube.com/watch?v=dqUMCzWjZSI) | 视野 |
