@@ -77,18 +77,5 @@ $$
 
 **CS229 联系：** 交叉熵训练逻辑回归、Softmax 与 [大语言模型](../13-large-language-models-and-transformers.md)；Jensen + KL 支撑 [EM/VAE](../09-clustering-em-and-vae.md) 与 [扩散模型](../11-diffusion-models.md)；Hoeffding + 并集界证明 [泛化与样本复杂度](../08-generalization-and-regularization.md)；反向 KL 约束 [RLVR/PPO](../14-reasoning-in-llms.md)。
 
-## 练习
-
-1. 计算公平硬币 $P=(0.5,0.5)$ 与偏置硬币 $Q=(0.9,0.1)$ 的熵（单位 bit）。
-2. 分别计算 $D_{\mathrm{KL}}(P\|Q)$ 与 $D_{\mathrm{KL}}(Q\|P)$（单位 nat），观察二者差异。
-3. 设 $X$ 以各 $0.5$ 概率取 $1$ 和 $9$，分别对 $\log X$ 和 $X^2$ 验证 Jensen 不等式。
-4. 由 Hoeffding 不等式，至少需多少独立伯努利样本 $n$ 才能保证 $P(|\hat\mu_n-\mu|>0.1)\le 0.05$？
-
-### 参考答案
-
-1. $H(P)=1.0$ bit；$H(Q)=-0.9\log_2 0.9-0.1\log_2 0.1\approx 0.469$ bit（确定性更高）。
-2. $D_{\mathrm{KL}}(P\|Q)\approx 0.511$ nat；$D_{\mathrm{KL}}(Q\|P)\approx 0.368$ nat。
-3. $\log(\mathbb E[X])=\log 5\approx 1.609 > \mathbb E[\log X]=\log 3\approx 1.099$；$(\mathbb E[X])^2=25 < \mathbb E[X^2]=41$。
-4. 令 $2e^{-2(0.01)n}\le 0.05 \implies n\ge \frac{1}{0.02}\ln(40)\approx 185$ 个样本。
 
 **延伸阅读：** [Cover & Thomas 信息论第 2 章](https://web.stanford.edu/class/ee376a/)、[CS229 泛化理论讲义（Ch. 8）](https://cs229.stanford.edu/main_notes.pdf#page=129)。

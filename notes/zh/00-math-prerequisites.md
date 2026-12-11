@@ -93,14 +93,4 @@ $$
 - **线性回归凸性：** $H=\frac1m X^TX$ 满足 $v^THv=\frac1m\|Xv\|_2^2\ge 0$，故任何驻点皆为全局极小；$X$ 列满秩时 $H\succ 0$，极小值唯一。
 - **奇异值分解（SVD）：** $X=U\Sigma V^T$（$U,V$ 正交，$\Sigma$ 非负对角），非零奇异值个数即矩阵秩，是后续 [PCA 与降维](10-dimensionality-reduction-pca-and-ica.md) 及数值求解的基础。
 
-## 自测练习（不看答案）
-
-1. 若 $X$ 形状为 $100\times 4$，$X\theta$ 与 $\nabla J$ 的形状分别是什么？
-2. 求 $f(a,b)=a^2+ab+2b^2$ 在 $(1,-1)$ 处的梯度与 Hessian。
-3. 将 $v=(1,2.5)^T$ 投影到 $u=(2,1)^T$，验证残差与 $u$ 正交。
-4. 设 $X=\begin{bmatrix}1&1\\1&2\end{bmatrix},y=(2,3)^T,\theta=0,\alpha=0.1$，计算一次批量梯度下降更新。
-5. 对 $X=\begin{bmatrix}1&1\\2&2\end{bmatrix},y=(3,6)^T$，最小二乘权重是否唯一？
-
-**参考答案：** (1) $100\times 1$ 与 $4\times 1$；(2) $\nabla f=(1,-3)^T,\;H=\begin{bmatrix}2&1\\1&4\end{bmatrix}$；(3) 投影 $(1.8,0.9)^T$，残差 $(-0.8,1.6)^T$；(4) $\nabla J=(-2.5,-4)^T$，新权重 $(0.25,0.4)^T$；(5) 不唯一，矩阵秩为 $1$，任何满足 $\theta_0+\theta_1=3$ 的权重均为零误差解。
-
 *基于独立前置复习整理，公式与记号对齐 Stanford CS229 公开资料。*

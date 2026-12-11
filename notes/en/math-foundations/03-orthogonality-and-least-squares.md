@@ -16,6 +16,8 @@ For nonzero vectors, $u^Tv=\|u\|_2\|v\|_2\cos\phi$. A positive dot product indic
 
 The Cauchy–Schwarz inequality, $|u^Tv|\le\|u\|_2\|v\|_2$, says their alignment cannot exceed the product of their lengths. Equality holds when they are dependent.
 
+- **Right-triangle picture (do not confuse norm with height):** When projecting $v$ onto a unit direction $\hat u$, the vector's **norm $\|v\|_2$ is the hypotenuse**, the **inner product $\hat u^Tv=\|v\|_2\cos\phi$ is the signed base** (scaled by $\|u\|_2$ if $u$ is not unit length), and the **residual norm $\|r\|_2=\|v-p\|_2=\|v\|_2\sin\phi$ is the height**. By Pythagoras $\|v\|_2^2=\|p\|_2^2+\|r\|_2^2$, least squares minimizes the height while PCA maximizes the base.
+
 ## Deriving projection onto a line
 
 We want the closest point to $v$ on the line $\{tu:t\in\mathbb R\}$, with $u\ne0$. Write the point as $p=tu$ and the residual as $r=v-p$.
@@ -41,31 +43,42 @@ $$
 
 The cross term vanishes, so every nonzero $s$ increases the squared distance.
 
-## Extending projection to a subspace
+## Extending projection to a subspace and orthogonal matrices
 
-Suppose the columns of $Q$ are an **orthonormal basis**: unit length and mutually perpendicular. Then $Q^TQ=I$.
+Suppose the columns of $Q$ are an **orthonormal basis**: unit length and mutually perpendicular. Then $Q^TQ=I$, coordinates decouple completely, and projection needs no matrix inversion:
 
 $$
 p=QQ^Tv,\qquad r=v-p,\qquad Q^Tr=0.
 $$
 
-Each entry of $Q^Tv$ measures the component along one basis direction. Multiplying by $Q$ reconstructs their sum. For a rectangular $Q$, $Q^TQ=I$ does not imply $QQ^T=I$: the latter is a projection onto its column space.
+Each entry of $Q^Tv$ measures the component along one basis direction. Keep three matrix classes strictly distinct:
+1. **Orthogonal matrix ($n\times n$ square):** orthonormal columns (and rows), satisfying **$Q^TQ=QQ^T=I \iff Q^{-1}=Q^T$**. Geometrically, orthogonal matrices are **exact rigid motions** (rotations when $\det=+1$, rotations + reflections when $\det=-1$) that preserve all lengths and angles ($\|Qx\|_2=\|x\|_2$, $\kappa_2(Q)=1$).
+2. **Matrix with orthonormal columns ($m>k$ rectangular):** satisfies $Q^TQ=I_k$, while $QQ^T$ is a rank-$k$ projection matrix, not $I_m$.
+3. **Merely orthogonal columns (not unit length, e.g., $\operatorname{diag}(2,5)$):** *not* an orthogonal matrix until normalized.
 
-## Least squares is projection
+**Concrete rotation example (and RoPE):** Take $Q=\begin{bmatrix}0.6&-0.8\\0.8&0.6\end{bmatrix}$ ($\approx 53.1^\circ$ rotation, $Q^TQ=I,\det=+1$). It rotates $v=(5,0)^T$ to $Qv=(3,4)^T$ with identical norm $5$, reverses via transpose $Q^T(3,4)^T=(5,0)^T$, and maps $w=(7,1)^T$ to decoupled coordinates $c=Q^Tw=(5,-5)^T$ preserving energy $7^2+1^2=50=5^2+(-5)^2$. Transformer **RoPE** applies pairwise $2\times2$ orthogonal rotations $R(t\theta_i)$ to $q,k$ so norms stay fixed while dot products depend purely on relative distance $j-t$.
 
-If $b$ is outside $\mathcal C(A)$, $Ax=b$ cannot be solved exactly. Instead, minimize $\|Ax-b\|_2^2$. The fitted vector $p=Ax^*$ is the projection of $b$ onto $\mathcal C(A)$.
+## Least squares is projection (deriving the normal equations on a 2D plane)
 
-The residual must be perpendicular to every column:
+If $b$ is outside $\mathcal C(A)$, $Ax=b$ cannot be solved exactly. Instead, minimize $\|Ax-b\|_2^2$. Writing $b=p+r$ with $p\in\mathcal C(A)$ and $r\in\mathcal C(A)^\perp=\mathcal N(A^T)$, Pythagoras gives $\|b-Ax\|_2^2=\|r\|_2^2+\|p-Ax\|_2^2$, uniquely minimized at the perpendicular foot $p=Ax^*$.
+
+**"Normal" means perpendicular.** For a 2D plane $A=[a_1,a_2]\in\mathbb R^{3\times2}$ with candidate point $p=x_1a_1+x_2a_2$, the residual $r=b-x_1^*a_1-x_2^*a_2$ must be perpendicular to *both* spanning columns $a_1$ and $a_2$ (otherwise moving slightly along one column shrinks the distance):
 
 $$
-A^T(b-Ax^*)=0
-\quad\Longrightarrow\quad
-A^TAx^*=A^Tb.
+\begin{cases}a_1^T(b-x_1^*a_1-x_2^*a_2)=0\\a_2^T(b-x_1^*a_1-x_2^*a_2)=0\end{cases}
+\;\Longrightarrow\;
+\underbrace{\begin{bmatrix}a_1^Ta_1&a_1^Ta_2\\a_2^Ta_1&a_2^Ta_2\end{bmatrix}}_{A^TA}\begin{bmatrix}x_1^*\\x_2^*\end{bmatrix}
+=\underbrace{\begin{bmatrix}a_1^Tb\\a_2^Tb\end{bmatrix}}_{A^Tb}
+\;\Longleftrightarrow\;
+\boxed{A^TAx^*=A^Tb.}
 $$
 
-These are the normal equations. If $A$ has full column rank, the coefficients $x^*$ are unique. If not, the projected vector is still unique, but different coefficients can describe it.
+- **Roles:** $x^*$ is the optimal weight vector, $Ax^*$ is the best prediction (perpendicular foot $p$), and $b-Ax^*$ is the orthogonal residual $r$.
+- **Why normal equations matter:** they convert an unsolvable tall system $Ax=b$ into an always-consistent $n\times n$ symmetric system $A^TAx^*=A^Tb$. If $A$ has full column rank, $x^*$ is unique; if rank-deficient, the foot $Ax^*$ is still unique while infinitely many $x^*$ produce it. Upgrading $\mathcal C(A)$ to an orthonormal basis $Q$ ($A=QR$) and completing an orthogonal rotation $\tilde Q=[Q\;\;Q_\perp]$ splits $\|Ax-b\|_2^2=\|Rx-Q^Tb\|_2^2+\|Q_\perp^Tb\|_2^2$ without ever inverting $A^TA$.
 
-**Worked example:** fit one common value $c$ to targets $1$ and $3$. Here $A=(1,1)^T$ and $b=(1,3)^T$. The normal equation is $2c=4$, giving $c=2$. The residual $(-1,1)^T$ is perpendicular to $(1,1)^T$.
+**Worked example 1 (1D line):** fit one common value $c$ to targets $1$ and $3$. Here $A=(1,1)^T$ and $b=(1,3)^T$. The normal equation is $2c^*=4\Rightarrow c^*=2$, giving foot $Ac^*=(2,2)^T$ and residual $(-1,1)^T\perp(1,1)^T$.
+
+**Worked example 2 (2D plane):** let $A=\begin{bmatrix}1&1\\0&1\\0&0\end{bmatrix}$ (two oblique columns spanning the $xy$-plane) and $b=(3,1,4)^T$. Then $A^TA=\begin{bmatrix}1&1\\1&2\end{bmatrix}$ and $A^Tb=\begin{bmatrix}3\\4\end{bmatrix}\Rightarrow x^*=(2,1)^T$, foot $p=Ax^*=(3,1,0)^T$, vertical residual $r=(0,0,4)^T\perp a_1,a_2$, and $\|b\|_2^2=26=10+16=\|p\|_2^2+\|r\|_2^2$.
 
 ## Going deeper with orthogonal complements
 
@@ -84,18 +97,5 @@ A projection matrix $P=QQ^T$ satisfies $P^T=P$ and $P^2=P$. Projecting twice cha
 
 **CS229 connection:** squared-error regression chooses a fitted target vector in the feature column space. Its residual is orthogonal to that space.
 
-## Practice
-
-1. Find the length of $v=(3,4)^T$ and the distance from $v$ to zero.
-2. Project $v=(2,3)^T$ onto $u=(1,0)^T$. Find the residual.
-3. Fit one common value to $b=(1,2,6)^T$ by least squares.
-4. Can least squares have unique fitted predictions but nonunique coefficients? Give an example.
-
-### Answers
-
-1. Both are $\sqrt{3^2+4^2}=5$.
-2. Projection $(2,0)^T$; residual $(0,3)^T$, perpendicular to the line.
-3. $c=(1+2+6)/3=3$. The residual entries $(-2,-1,3)$ sum to zero.
-4. Yes. For $A=\begin{bmatrix}1&1\\1&1\end{bmatrix}$ and $b=(2,2)^T$, every $x$ with $x_1+x_2=2$ fits the same vector $b$ exactly.
 
 **Further study:** [MIT on projection matrices and least squares](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/least-squares-determinants-and-eigenvalues/projection-matrices-and-least-squares/).

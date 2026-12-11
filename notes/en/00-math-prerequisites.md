@@ -164,22 +164,4 @@ Thus every stationary point is a global minimum. Full column rank makes $H$ posi
 
 *References: [Stanford review, §§3.11–3.13 and 4](https://cs229.stanford.edu/section/cs229-linalg.pdf), [algebra and calculus refresher](https://stanford.edu/~shervine/teaching/cs-229/refresher-algebra-calculus/).*
 
-## Practice without looking
-
-1. If $X$ is $100\times4$, what are the shapes of $X\theta$ and $\nabla J$?
-2. For $f(a,b)=a^2+ab+2b^2$, find the gradient at $(1,-1)$ and the Hessian.
-3. Project $v=(1,2.5)^T$ onto $u=(2,1)^T$. Check the residual is orthogonal to $u$.
-4. With $X=\begin{bmatrix}1&1\\1&2\end{bmatrix}$, $y=(2,3)^T$, $\theta=0$, and $\alpha=0.1$, compute one batch-GD update.
-5. For $X=\begin{bmatrix}1&1\\2&2\end{bmatrix}$ and $y=(3,6)^T$, are the least-squares weights unique?
-
-### Answers
-
-1. $100\times1$ and $4\times1$.
-2. $\nabla f=(2a+b,a+4b)^T=(1,-3)^T$; $H=\begin{bmatrix}2&1\\1&4\end{bmatrix}$.
-3. Projection $(1.8,0.9)^T$; residual $(-0.8,1.6)^T$; $u^T\text{residual}=2(-0.8)+1(1.6)=0$.
-4. $\nabla J=(-2.5,-4)^T$; new weights $(0.25,0.4)^T$.
-5. No: rank is $1$. Every $\theta$ satisfying $\theta_0+\theta_1=3$ gives zero error.
-
-**Ready to continue:** explain each shape, derive the LMS update, and justify why $X^TX$ is positive semidefinite without consulting the answers.
-
-*Independent study review. The examples, exercises, and illustrations are original; references are public Stanford materials.*
+*Independent study review. The examples and illustrations are original; references are public Stanford materials.*

@@ -57,20 +57,11 @@ $$
 条件数 $\kappa(H)=\lambda_{\max}/\lambda_{\min}$ 越大，最大特征值卡死步长、最小特征值拖慢收敛。
 3. **Eckart–Young–Mirsky 低秩逼近定理：** 将 SVD 写成秩-1 外积之和 $A=\sum_{i=1}^r\sigma_i u_i v_i^T$，截断保留前 $k$ 项得到 $A_k=\sum_{i=1}^k\sigma_i u_i v_i^T$，它是 Frobenius 范数与谱范数下的**最优秩-$k$ 近似**。
 
-**CS229 联系：** 截断 SVD 直接驱动 [PCA 降维](../10-dimensionality-reduction-pca-and-ica.md)，从理论上解释了 [LoRA](../12-foundation-models-and-representation-learning.md) 低秩适配的有效性，也启发了现代大模型推理中的低秩 KV Cache 压缩。
+**CS229 与 AI Infra 联系（为何本章每个概念都不可或缺）：**
+- **SVD 与低秩逼近：** 直接驱动 [PCA 降维](../10-dimensionality-reduction-pca-and-ica.md)、解释 [LoRA](../12-foundation-models-and-representation-learning.md) 低秩适配的有效性，并支撑 DeepSeek MLA 低秩 KV Cache 压缩、SVDQuant 异常值剥离与谱归一化（控制最大奇异值 $\sigma_1$ 防止梯度爆炸）。
+- **条件数 $\kappa$：** 指导特征标准化与 BatchNorm/LayerNorm（把狭长峡谷拉圆）；在 **FP16/BF16/FP8 低精度训练**中，FP16 仅约 3 位有效十进制数字，若算子条件数 $\kappa>10^3$ 舍入误差便会吃光精度——这正是 Softmax、LayerNorm 与主权重累加器必须留在 FP32 的数学根源。
+- **伪逆 $A^\dagger$：** 在参数量远大于样本量的**过参数化模型**中，从零初始化的梯度下降会自动收敛到最小范数伪逆解 $X^\dagger y$（隐式正则化，理解 [双下降现象](../08-generalization-and-regularization.md) 的钥匙）。
+- **QR 分解：** 除作为 `lstsq` 底层求解器避免 $A^TA$ 条件数平方外，也用于神经网络正交初始化（`nn.init.orthogonal_`）与超大规模矩阵的随机 SVD（Randomized SVD）。
 
-## 练习
-
-1. 求 $A=\operatorname{diag}(3,0.01)$ 的秩与条件数。
-2. 求方程 $x_1+x_2=4$ 的最小欧氏范数解。
-3. $\operatorname{diag}(1,-1)$ 的两个奇异值均为正，它是否正定？
-4. 对 $H=\operatorname{diag}(1,4)$，固定正步长 $\alpha$ 取何范围时梯度下降在所有方向收缩？取 $\alpha=0.5$ 时会发生什么？
-
-### 参考答案
-
-1. 秩为 $2$，条件数 $3/0.01=300$。
-2. $(2,2)^T$（和固定时两坐标相等使平方和最小）。
-3. 否；特征值一正一负，矩阵不定（奇异值丢弃了符号）。
-4. $0<\alpha<0.5$；$\alpha=0.5$ 时第二方向乘子为 $1-0.5\times 4=-1$，误差来回震荡不衰减。
 
 **延伸阅读：** [MIT 奇异值分解](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/singular-value-decomposition/)。

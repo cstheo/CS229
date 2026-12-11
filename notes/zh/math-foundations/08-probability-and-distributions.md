@@ -82,18 +82,5 @@ $$
 
 **CS229 联系：** 贝叶斯定理驱动 [GDA 与朴素贝叶斯](../04-generative-learning-algorithms.md)；多元高斯条件分布驱动 [扩散模型](../11-diffusion-models.md) 逆向后验与 [LQG 卡尔曼滤波](../15-mdps-value-iteration-and-control.md)；MAP 直接解释 [正则化](../08-generalization-and-regularization.md)。
 
-## 练习
-
-1. 设 $X\sim\mathcal N(0,1)$ 且 $Y=2X+3$，求 $\mathbb E[Y]$ 与 $\operatorname{Var}(Y)$。
-2. 若 $\varepsilon_1,\varepsilon_2\overset{\text{i.i.d.}}{\sim}\mathcal N(0,1)$，求 $0.6\varepsilon_1+0.8\varepsilon_2$ 服从什么分布？
-3. 设 $(A,B)^T\sim\mathcal N\bigl(0,\begin{bmatrix}1&0.5\\0.5&1\end{bmatrix}\bigr)$，求 $A\mid B=2$ 的条件均值与条件方差。
-4. 为何一般情形下 $\operatorname{Cov}(X,Y)=0$ 不能推出 $X,Y$ 独立？给出一个一行反例。
-
-### 参考答案
-
-1. $\mathbb E[Y]=3$；$\operatorname{Var}(Y)=2^2\operatorname{Var}(X)=4$。
-2. $\mathcal N(0,0.6^2+0.8^2)=\mathcal N(0,1)$（标准正态分布）。
-3. 条件均值 $0+0.5(1)^{-1}(2-0)=1$；条件方差 $1-0.5^2/1=0.75$（严格小于边际方差 $1$）。
-4. 取 $X\sim\mathcal N(0,1)$ 与 $Y=X^2$，则 $\operatorname{Cov}(X,Y)=\mathbb E[X^3]-\mathbb E[X]\mathbb E[X^2]=0$，但 $Y$ 完全由 $X$ 决定。
 
 **延伸阅读：** [Stanford CS229 概率论讲义](https://cs229.stanford.edu/section/cs229-prob.pdf)、[CS229 附录 A（`notes.pdf` p.266）](https://cs229.stanford.edu/main_notes.pdf#page=267)。

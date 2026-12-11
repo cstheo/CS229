@@ -67,18 +67,5 @@ $$
 
 **CS229 联系：** 凸性保证 [线性回归](../01-linear-regression.md)、[逻辑回归](../02-classification-and-logistic-regression.md) 与 [GLM](../03-generalized-linear-models.md) 的全局唯一解；拉格朗日对偶与 KKT 解锁 [SVM](../05-kernels-and-svm.md) 与 [PCA](../10-dimensionality-reduction-pca-and-ica.md)；条件数解释 [反向传播与优化器](../07-backpropagation-and-optimization.md) 的行为。
 
-## 练习
-
-1. 通过计算二阶导数证明逻辑损失 $f(x)=\log(1+e^{-x})$ 在 $\mathbb R$ 上严格凸。
-2. 用拉格朗日乘子法求 $\min x_1^2+x_2^2$ 满足 $x_1+2x_2=5$。
-3. 在 $\min_x (x-3)^2$ 满足 $x\le 5$ 中，最优解处约束是否紧绷？其 KKT 乘子 $\alpha^*$ 必等于多少？
-4. 若二次目标的特征值为 $\lambda_{\min}=1,\;\lambda_{\max}=100$，条件数 $\kappa$ 是多少？加速动量法比普通 GD 在迭代量级上约快几倍？
-
-### 参考答案
-
-1. $f'(x)=-\sigma(-x)$，$f''(x)=\sigma(-x)(1-\sigma(-x))>0$ 恒成立，故严格凸。
-2. $\mathcal L=x_1^2+x_2^2+\nu(x_1+2x_2-5)\implies x_2=2x_1$，代入约束得 $x^*=(1,2)^T$。
-3. 无约束极小值 $x^*=3<5$，约束严格松弛（$g(3)=-2<0$）；由互补松弛 $\alpha^*g(x^*)=0$ 必得 $\alpha^*=0$。
-4. $\kappa=100$；普通 GD 为 $O(\kappa)=O(100)$，加速动量法为 $O(\sqrt\kappa)=O(10)$，快约 $10\times$。
 
 **延伸阅读：** [Boyd & Vandenberghe《凸优化》第 3、5 章](https://web.stanford.edu/~boyd/cvxbook/)、[Stanford CS229 凸优化讲义](https://cs229.stanford.edu/section/cs229-cvxopt.pdf)。

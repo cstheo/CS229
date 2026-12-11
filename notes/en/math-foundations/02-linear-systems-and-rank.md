@@ -34,31 +34,31 @@ A $2\times3$ matrix can have at most rank two. A matrix filled with nonzero numb
 
 ![A matrix can preserve a plane, collapse it to a line, or collapse everything to zero, depending on its rank.](../../figures/rank-transformations.png)
 
-## Calculating rank with elimination
+## Calculating rank with elimination (and why only row operations?)
 
-Elementary row operations swap equations, multiply an equation by a nonzero number, or add a multiple of one equation to another. They are reversible, so they preserve rank and, when applied to the augmented matrix $[A\mid b]$, preserve the solution set.
+Elementary row operations swap equations, multiply an equation by a nonzero number, or add a multiple of one equation to another. Why act on **rows** and never **columns** when solving $Ax=b$?
 
-Consider:
+- **Row operations** left-multiply by an invertible matrix $E$ ($Ax=b\iff EAx=Eb$): they transform equivalent equations without touching the unknowns $x$, preserving rank, the solution set, the nullspace, and column dependencies (though they alter the column space itself).
+- **Column operations** right-multiply by $C$ ($Ax=(AC)(C^{-1}x)$): they preserve the column space, yet scramble the variable definitions $x'=C^{-1}x$ and corrupt the solution set.
 
+*(In numerical libraries, forward elimination is $PA=LU$ factorization with partial pivoting to prevent floating-point amplification.)*
+
+Consider $A=\begin{bmatrix}1&2&3\\2&4&6\\1&1&2\end{bmatrix}$ augmented with $b=(1,2,0)^T$:
+
+1. **Forward elimination (REF):** Use $R_2\leftarrow R_2-2R_1$, $R_3\leftarrow R_3-R_1$, then swap $R_2\leftrightarrow R_3$:
 $$
-A=\begin{bmatrix}1&2&3\\2&4&6\\1&1&2\end{bmatrix}.
+\left[\begin{array}{ccc|c}1&2&3&1\\2&4&6&2\\1&1&2&0\end{array}\right]
+\;\longrightarrow\;
+\left[\begin{array}{ccc|c}\mathbf{1}&2&3&1\\0&0&0&0\\0&-1&-1&-1\end{array}\right]
+\;\xrightarrow{R_2\leftrightarrow R_3}\;
+\left[\begin{array}{ccc|c}\mathbf{1}&2&3&1\\0&\mathbf{-1}&-1&-1\\0&0&0&0\end{array}\right].
+$$
+2. **Back-substitution (RREF):** Negate row two ($R_2\leftarrow -R_2$), then eliminate above the second pivot ($R_1\leftarrow R_1-2R_2$):
+$$
+\operatorname{rref}[A\mid b]=\left[\begin{array}{ccc|c}\mathbf{1}&0&1&-1\\0&\mathbf{1}&1&1\\0&0&0&0\end{array}\right].
 $$
 
-First use $R_2\leftarrow R_2-2R_1$ and $R_3\leftarrow R_3-R_1$:
-
-$$
-\begin{bmatrix}1&2&3\\0&0&0\\0&-1&-1\end{bmatrix}.
-$$
-
-Swap the last two rows, negate row two, then subtract twice row two from row one:
-
-$$
-\operatorname{rref}(A)=\begin{bmatrix}1&0&1\\0&1&1\\0&0&0\end{bmatrix}.
-$$
-
-There are two pivots, so the rank is two. The first two **original** columns form a basis for $\mathcal C(A)$. Indeed, $a_3=a_1+a_2$.
-
-Row operations generally change the column space itself. Use the reduced matrix to identify pivot positions; take the corresponding columns from the original matrix for a column-space basis.
+There are two pivots, so the rank is two. The last row $0=0$ confirms consistency (a row `[0 0 0 | nonzero]` immediately signals no solution). Take the first two **original** columns of $A$ for a basis of $\mathcal C(A)$, set the free variable $x_3=0$ to read off the particular solution $x_p=(-1,1,0)^T$, and read off the nullspace from $x_1+x_3=0,\;x_2+x_3=0$.
 
 ## Rank and free variables
 
@@ -97,35 +97,27 @@ $$
 x=x_p+z,\qquad z\in\mathcal N(A).
 $$
 
-For the example above and $b=(1,2,0)^T$, one solution is $x_p=(-1,1,0)^T$. Add any multiple of $(-1,-1,1)^T$ to obtain another solution. For $b=(1,3,0)^T$, no solution exists: equation two would have to be twice equation one, including its right-hand side.
+For the example above and $b=(1,2,0)^T$, one solution is $x_p=(-1,1,0)^T$. Add any multiple of $z=(-1,-1,1)^T$ to obtain another solution. Geometrically, $x_p+\mathcal N(A)$ is an **affine subspace** (a line translated away from the origin when $b\ne0$):
+- **Column / map view:** $x_p$ uses only the column-space basis $\{a_1,a_2\}$ to build $b$, while $z$ encodes the redundancy $a_3=a_1+a_2$. The matrix slices $\mathbb R^3$ into parallel lines ("fibers") along $\mathcal N(A)$, collapsing every point on $x_p+\mathcal N(A)$ onto the single point $b\in\mathcal C(A)$.
+- **Row / plane view:** equations 1 and 2 define the same plane intersecting plane 3 in a line; setting $b=0$ shifts that intersection to pass through the origin ($\mathcal N(A)$), and restoring $b\ne0$ translates the line rigidly to $x_p+\mathcal N(A)$.
+
+For $b=(1,3,0)^T$, no solution exists: equation two would have to be twice equation one, including its right-hand side.
 
 ## Going deeper with the four subspaces
 
-For rank $r$, a matrix organizes four spaces:
+For rank $r$, a matrix splits both its input space $\mathbb R^n$ and output space $\mathbb R^m$ into orthogonal pairs:
 
-| Space | Ambient space | Dimension |
-| --- | --- | --- |
-| Column space $\mathcal C(A)$ | $\mathbb R^m$ | $r$ |
-| Row space $\mathcal C(A^T)$ | $\mathbb R^n$ | $r$ |
-| Nullspace $\mathcal N(A)$ | $\mathbb R^n$ | $n-r$ |
-| Left nullspace $\mathcal N(A^T)$ | $\mathbb R^m$ | $m-r$ |
+| Ambient space | Space | Dimension | Role and orthogonality |
+| --- | --- | --- | --- |
+| Input $\mathbb R^n$ | **Row space** $\mathcal C(A^T)$ | $r$ | Rows written as columns ($\{A^Ty\}$): active input subspace; backprop $\bar a=W^T\bar z$ always lands here |
+| Input $\mathbb R^n$ | **Nullspace** $\mathcal N(A)$ | $n-r$ | Collapsed / redundant directions; $Ax=0$ means $x\perp$ every row, so **$\mathcal C(A^T)\perp\mathcal N(A)$** |
+| Output $\mathbb R^m$ | **Column space** $\mathcal C(A)$ | $r$ | Reachable outputs $\{Ax\}$; **$A$ is a bijection (invertible 1-to-1 map) between $\mathcal C(A^T)$ and $\mathcal C(A)$** |
+| Output $\mathbb R^m$ | **Left nullspace** $\mathcal N(A^T)$ | $m-r$ | Consistency constraints & least-squares residuals ($A^Te=0$); **$\mathcal C(A)\perp\mathcal N(A^T)$** |
 
-Why does row rank equal column rank? Elimination multiplies $A$ by an invertible matrix $E$. This preserves column dependencies because $Ac=0$ exactly when $EAc=0$. In echelon form, the pivot columns and nonzero rows each have one independent direction per pivot. Thus both ranks equal the pivot count.
+- **Common pitfall:** **Row space and column space are NOT orthogonal** (they generally live in different spaces $\mathbb R^n$ and $\mathbb R^m$); orthogonality holds strictly *within* each ambient space: $\mathcal C(A^T)\perp\mathcal N(A)$ and $\mathcal C(A)\perp\mathcal N(A^T)$.
+- **Why row rank equals column rank ($A=CR$ bottleneck proof):** Stack $r$ basis columns of $\mathcal C(A)$ into $C\in\mathbb R^{m\times r}$. Every column of $A$ is a combination of $C$'s columns, so $A=CR$ ($R\in\mathbb R^{r\times n}$). Reading $A=CR$ by rows shows every row of $A$ is a combination of $R$'s $r$ rows, hence $\dim\mathcal C(A^T)\le r$. Applying the same argument to $A^T$ yields the reverse inequality, proving equality! Both spaces share the exact same information-bottleneck width $r$.
 
 **CS229 connection:** duplicate or redundant feature columns create nullspace directions. They can prevent unique fitted weights even when there are many training examples.
 
-## Practice
-
-1. Find the rank and a nullspace basis of $B=\begin{bmatrix}1&2\\2&4\end{bmatrix}$.
-2. A $4\times6$ matrix has rank three. What is its nullity? If a system is consistent, how many free parameters describe its solutions?
-3. Does $C=\begin{bmatrix}1&2\\2&4\\0&1\end{bmatrix}$ have full column rank? Is $Cx=b$ solvable for every $b\in\mathbb R^3$?
-4. Can a real linear system have exactly two distinct solutions? Explain.
-
-### Answers
-
-1. Rank one; $x_1+2x_2=0$, so a nullspace basis is $\{(-2,1)^T\}$.
-2. Nullity $6-3=3$; three free parameters.
-3. Yes: the columns are independent, so rank is two. No: its column space has dimension two inside $\mathbb R^3$. In particular, a solution requires $b_2=2b_1$.
-4. No. If $x_1\ne x_2$ are solutions, $x_1+t(x_2-x_1)$ is a solution for every real $t$, giving infinitely many.
 
 **Further study:** [MIT's unit on systems and the four subspaces](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/ax-b-and-the-four-subspaces/), [Stanford review, §§3.6–3.9](https://cs229.stanford.edu/section/cs229-linalg.pdf).

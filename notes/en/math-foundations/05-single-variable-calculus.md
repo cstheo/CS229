@@ -141,18 +141,5 @@ Taylor approximation is local. An accurate approximation near one point need not
 
 **CS229 connection:** differentiation turns a loss into an update direction. Integration later helps normalize continuous probability densities and calculate expectations.
 
-## Practice
-
-1. Calculate $\lim_{x\to2}(x^2-4)/(x-2)$ and explain why substituting $x=2$ first fails.
-2. Differentiate $\log(1+x^2)$ and evaluate the derivative at $x=1$.
-3. Evaluate $\int_0^1 2x\,dx$ and find an antiderivative of $2xe^{x^2}$.
-4. Does $f'(a)=0$ and $f''(a)=0$ prove that $a$ is a minimum? Give counterexamples.
-
-### Answers
-
-1. The quotient equals $x+2$ away from $2$, so the limit is $4$. Direct substitution gives an undefined $0/0$ expression.
-2. $2x/(1+x^2)$, which equals $1$ at $x=1$.
-3. $[x^2]_0^1=1$; an antiderivative is $e^{x^2}$, with an arbitrary constant if writing the full family.
-4. No: $-x^4$ has a maximum at zero and $x^3$ has neither a minimum nor a maximum.
 
 **Further study:** [MIT's definitions and basic derivative rules](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/pages/1.-differentiation/part-a-definition-and-basic-rules/), [MIT single-variable calculus](https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/).

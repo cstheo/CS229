@@ -89,18 +89,5 @@ With a Gaussian prior $\theta\sim\mathcal N(0,\tau^2 I)$, $-\log p(\theta)=\frac
 
 **CS229 connection:** Bayes' rule drives GDA and Naive Bayes ([Lesson 04](../04-generative-learning-algorithms.md)); Gaussian conditioning drives exact reverse posteriors in [Diffusion Models](../11-diffusion-models.md) and the Kalman filter in [Control](../15-mdps-value-iteration-and-control.md); MAP explains [Regularization](../08-generalization-and-regularization.md).
 
-## Practice
-
-1. Let $X\sim\mathcal N(0,1)$ and $Y=2X+3$. Find $\mathbb E[Y]$ and $\operatorname{Var}(Y)$.
-2. If $\varepsilon_1,\varepsilon_2\overset{\text{i.i.d.}}{\sim}\mathcal N(0,1)$, what is the distribution of $0.6\varepsilon_1+0.8\varepsilon_2$?
-3. Suppose $(A,B)^T\sim\mathcal N\bigl(0,\begin{bmatrix}1&0.5\\0.5&1\end{bmatrix}\bigr)$. Find the conditional mean and variance of $A\mid B=2$.
-4. Why does $\operatorname{Cov}(X,Y)=0$ not imply $X$ and $Y$ are independent in general? Give a one-line counterexample.
-
-### Answers
-
-1. $\mathbb E[Y]=3$; $\operatorname{Var}(Y)=2^2\operatorname{Var}(X)=4$.
-2. $\mathcal N(0, 0.6^2+0.8^2)=\mathcal N(0,1)$ — a standard normal!
-3. Mean $0+0.5(1)^{-1}(2-0)=1$; variance $1-0.5^2/1=0.75$ (strictly smaller than marginal variance $1$).
-4. Let $X\sim\mathcal N(0,1)$ and $Y=X^2$. Then $\operatorname{Cov}(X,Y)=\mathbb E[X^3]-\mathbb E[X]\mathbb E[X^2]=0$, yet $Y$ is completely determined by $X$.
 
 **Further study:** [CS229 Probability Review](https://cs229.stanford.edu/section/cs229-prob.pdf), [CS229 Appendix A (`notes.pdf`, p. 266)](https://cs229.stanford.edu/main_notes.pdf#page=267).

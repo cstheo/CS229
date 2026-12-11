@@ -28,7 +28,7 @@ Vectors can be added only when they have the same number of coordinates. The zer
 
 A **linear combination** is a weighted sum $c_1v_1+\cdots+c_kv_k$. The coefficients may be any real numbers, including zero and negative numbers.
 
-The **span** of these vectors is the set of every combination they can produce.
+The **span** of these vectors is the set of every combination they can produce—geometrically, the entire reachable space you can "stretch out" using those directions. *(Note: **span** is a set of reachable vectors, unrelated to a **tensor**, which in deep learning is simply a multi-dimensional array.)*
 
 For $v=(1,2)^T$, the span of $v$ is the line through the origin along that vector. Adding $w=(2,4)^T$ does not enlarge it because $w=2v$.
 
@@ -55,13 +55,14 @@ A **basis** spans the space and is independent. It supplies enough directions wi
 
 The line $\{(t,2t):t\in\mathbb R\}$ lives inside $\mathbb R^2$ but has dimension one. One basis is $\{(1,2)^T\}$.
 
-## What is a vector subspace
+## What is a vector subspace (and why ML relies on it)
 
-A subset $S$ of $\mathbb R^n$ is a subspace if it contains zero and is closed under vector addition and scalar multiplication. These conditions let us perform vector algebra without leaving $S$.
+A subset $S$ of $\mathbb R^n$ is a **subspace** if it contains zero and is closed under vector addition and scalar multiplication. These conditions let us perform vector algebra without leaving $S$.
 
-The line $y=2x$ is a subspace. The parallel line $y=2x+1$ is not: it misses the origin. A line segment through the origin is not a subspace either; multiplying an endpoint by two leaves the segment.
+- The line $y=2x$ is a subspace. The parallel line $y=2x+1$ misses the origin (and $(0,1)+(0,1)=(0,2)$ leaves the line). The first quadrant $x\ge0,y\ge0$ contains the origin and is closed under addition, yet multiplying by $-1$ leaves it.
+- **Why ML cares:** Every matrix's reachable outputs (**column space** $\mathcal C(A)$) and collapsed inputs (**nullspace** $\mathcal N(A)$) are automatically subspaces. Moreover, any linear projection matrix satisfies $P\cdot0=0$, so linear projection and the Pythagorean theorem only apply cleanly to subspaces passing through the origin—which is precisely why **PCA must zero-center data first**.
 
-## A matrix as a transformation
+## A matrix as a transformation and its column space
 
 For $A\in\mathbb R^{m\times n}$, the map $x\mapsto Ax$ takes $n$ input coordinates to $m$ output coordinates. If $a_j$ is column $j$:
 
@@ -69,7 +70,9 @@ $$
 Ax=x_1a_1+\cdots+x_na_n.
 $$
 
-This identity makes the columns meaningful: $Ae_j=a_j$. Column $j$ tells you where the $j$-th input basis direction goes.
+This identity makes the columns meaningful: $Ae_j=a_j$. Column $j$ tells you where the $j$-th input basis direction goes. The span of all columns, $\mathcal C(A)=\{Ax:x\in\mathbb R^n\}$, is the **column space**—the full set of outputs the matrix can ever produce.
+
+- **Features vs. complexity:** Adding redundant features does not raise $\dim\mathcal C(A)$ (it enlarges the nullspace instead). Adding independent features enlarges $\mathcal C(A)$, making training targets *easier* to fit (even interpolating noise), while raising compute $O(mp^2+p^3)$, numerical sensitivity, and variance. Thus **rank measures intrinsic structural complexity**, directly motivating low-rank LoRA adapters and MLA KV-cache compression.
 
 For example:
 
@@ -102,18 +105,5 @@ Deep learning relies on three additional array operations alongside ordinary mat
 - **Hadamard (elementwise) product** $(u\odot v)_i=u_i v_i$: used in activation backprop ($\bar a\odot\sigma'(z)$) and SwiGLU gating.
 - **Tensors and batching:** real ML workloads stack examples and sequence positions into higher-order arrays such as $H\in\mathbb R^{B\times T\times d}$ (batch $\times$ sequence length $\times$ hidden dim), applying matrix multiplications over the trailing dimensions in parallel.
 
-## Practice
-
-1. Express $(3,-2)^T$ using the standard basis of $\mathbb R^2$.
-2. Are $(1,2)^T$ and $(3,6)^T$ independent? What is their span's dimension?
-3. Is $S=\{(x,y):x+y=1\}$ a subspace? Give one decisive reason.
-4. For $A=\begin{bmatrix}1&2\\0&1\end{bmatrix}$, compute $Ae_2$ and $A(2,-1)^T$.
-
-### Answers
-
-1. $3e_1-2e_2$; the coefficients are the coordinates in this basis.
-2. Dependent, because the second is three times the first. Their span is a line, with dimension one.
-3. No: $(0,0)$ is not in $S$.
-4. $Ae_2=(2,1)^T$, the second column. The other product is $(0,-1)^T$.
 
 **Further study:** [MIT on independence, basis, and dimension](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/ax-b-and-the-four-subspaces/independence-basis-and-dimension/), [Stanford review, §§1–3.6](https://cs229.stanford.edu/section/cs229-linalg.pdf).

@@ -78,18 +78,5 @@ Combining Hoeffding + the union bound over $k=|\mathcal H|$ hypotheses yields $P
 
 **CS229 connection:** Cross-entropy trains logistic regression, Softmax, and [LLMs](../13-large-language-models-and-transformers.md); Jensen + KL build [EM, VAE](../09-clustering-em-and-vae.md), and [Diffusion](../11-diffusion-models.md); Hoeffding + union bound prove [Generalization](../08-generalization-and-regularization.md) bounds; reverse KL regularizes [RLVR/PPO](../14-reasoning-in-llms.md).
 
-## Practice
-
-1. Compute the entropy (in bits) of a fair coin $P=(0.5,0.5)$ versus a biased coin $Q=(0.9,0.1)$.
-2. Compute $D_{\mathrm{KL}}(P\|Q)$ and $D_{\mathrm{KL}}(Q\|P)$ for $P=(0.5,0.5)$ and $Q=(0.9,0.1)$ (in nats). Notice they differ.
-3. Let $X$ take values $1$ and $9$ with equal probability $0.5$. Check Jensen's inequality for $\log X$ and for $X^2$.
-4. Using Hoeffding's inequality, how many i.i.d. Bernoulli samples $n$ suffice so $P(|\hat\mu_n-\mu|>0.1)\le 0.05$?
-
-### Answers
-
-1. $H(P)=1.0$ bit; $H(Q)=-0.9\log_2 0.9 - 0.1\log_2 0.1\approx 0.469$ bits (lower uncertainty).
-2. $D_{\mathrm{KL}}(P\|Q)=0.5\ln(0.5/0.9)+0.5\ln(0.5/0.1)\approx 0.511$ nats; $D_{\mathrm{KL}}(Q\|P)=0.9\ln(0.9/0.5)+0.1\ln(0.1/0.5)\approx 0.368$ nats.
-3. $\log(\mathbb E[X])=\log 5\approx 1.609 > \mathbb E[\log X]=\frac12(\log 1+\log 9)=\log 3\approx 1.099$; $(\mathbb E[X])^2=25 < \mathbb E[X^2]=\frac12(1+81)=41$.
-4. Set $2e^{-2(0.01)n}\le 0.05 \implies n\ge \frac{1}{0.02}\ln(40)\approx 185$ samples.
 
 **Further study:** [Cover & Thomas, Elements of Information Theory (Ch. 2)](https://web.stanford.edu/class/ee376a/), [CS229 Generalization Notes (Ch. 8)](https://cs229.stanford.edu/main_notes.pdf#page=129).

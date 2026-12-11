@@ -126,20 +126,11 @@ A very large eigenvalue limits the step size, while a very small one makes progr
 
 Writing SVD as a sum of rank-$1$ outer products, $A=\sum_{i=1}^r \sigma_i u_i v_i^T$, keeping only the top $k<r$ singular values gives $A_k=\sum_{i=1}^k \sigma_i u_i v_i^T$. The **Eckart–Young–Mirsky theorem** states that $A_k$ is the **best rank-$k$ approximation** to $A$ in both Frobenius norm ($\|A-A_k\|_F^2=\sum_{i>k}\sigma_i^2$) and spectral norm ($\|A-A_k\|_2=\sigma_{k+1}$).
 
-**CS229 connection:** truncated SVD directly powers [PCA](../10-dimensionality-reduction-pca-and-ica.md), explains why low-rank adapters ([LoRA](../12-foundation-models-and-representation-learning.md)) capture dominant weight updates with $r(d_{\mathrm{in}}+d_{\mathrm{out}})\ll d_{\mathrm{in}}d_{\mathrm{out}}$ parameters, and motivates low-rank KV-cache compression in modern LLMs.
+**CS229 & AI Infra connections (why every tool here matters):**
+- **SVD & low-rank approximation:** powers [PCA](../10-dimensionality-reduction-pca-and-ica.md), explains why [LoRA](../12-foundation-models-and-representation-learning.md) captures dominant weight updates with $r(d_{\mathrm{in}}+d_{\mathrm{out}})\ll d_{\mathrm{in}}d_{\mathrm{out}}$ parameters, and underpins DeepSeek MLA low-rank KV-cache compression, SVDQuant outlier separation, and spectral normalization (bounding $\sigma_1$ against gradient explosion).
+- **Conditioning $\kappa$:** explains why feature scaling and BatchNorm/LayerNorm speed up training; in **FP16/BF16/FP8 mixed-precision systems**, FP16 holds only ~3 decimal digits of mantissa, so $\kappa>10^3$ wipes out precision—the numerical reason Softmax, LayerNorm, and master weights stay in FP32.
+- **Pseudoinverse $A^\dagger$:** in overparameterized linear models ($d\gg n$), zero-initialized gradient descent implicitly converges to the minimum-norm pseudoinverse solution $X^\dagger y$ (the foundational example of implicit bias in [double descent](../08-generalization-and-regularization.md)).
+- **QR factorization:** beyond powering numerically stable `lstsq` solvers without squaring $\kappa$, QR underlies orthogonal weight initialization (`nn.init.orthogonal_`) and randomized SVD for massive matrices.
 
-## Practice
-
-1. What are the rank and condition number of $A=\operatorname{diag}(3,0.01)$?
-2. Find the minimum-norm solution of $x_1+x_2=4$.
-3. Is $\operatorname{diag}(1,-1)$ PD because both singular values are positive?
-4. For $H=\operatorname{diag}(1,4)$, what fixed positive gradient-descent step sizes contract every error direction? What happens at $\alpha=0.5$?
-
-### Answers
-
-1. Exact rank two; condition number $3/0.01=300$.
-2. $(2,2)^T$. With sum fixed, equal coordinates minimize $x_1^2+x_2^2$.
-3. No. Its eigenvalues have opposite signs, so its quadratic form takes both signs. Singular values discard those signs.
-4. $0<\alpha<0.5$. At $0.5$, the second-direction multiplier is $-1$; a nonzero error there oscillates without shrinking.
 
 **Further study:** [MIT on singular value decomposition](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/singular-value-decomposition/), [MIT linear algebra](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/).

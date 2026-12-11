@@ -70,18 +70,5 @@ Modern neural networks are strongly non-convex, yet first-order methods (SGD/Ada
 
 **CS229 connection:** Convexity proves unique global optima in [Linear](../01-linear-regression.md), [Logistic](../02-classification-and-logistic-regression.md), and [GLM](../03-generalized-linear-models.md) models; Lagrange duality and KKT unlock [SVM](../05-kernels-and-svm.md) and [PCA](../10-dimensionality-reduction-pca-and-ica.md); conditioning governs [Backprop & Optimization](../07-backpropagation-and-optimization.md).
 
-## Practice
-
-1. Show that $f(x)=\log(1+e^{-x})$ (the logistic loss) is convex on $\mathbb R$ by computing $f''(x)$.
-2. Minimize $f(x_1,x_2)=x_1^2+x_2^2$ subject to $x_1+2x_2=5$ using a Lagrange multiplier.
-3. In $\min_x (x-3)^2$ subject to $x\le 5$, is the constraint active at the optimum? What must its KKT multiplier $\alpha^*$ equal?
-4. If a quadratic objective has eigenvalues $\lambda_{\min}=1$ and $\lambda_{\max}=100$, what is $\kappa$, and roughly how much faster (in iteration scaling) is accelerated momentum than plain GD?
-
-### Answers
-
-1. $f'(x)=-\frac{e^{-x}}{1+e^{-x}}=-\sigma(-x)$ and $f''(x)=\sigma(-x)(1-\sigma(-x))>0$ for all $x\in\mathbb R$, so $f$ is strictly convex.
-2. $\mathcal L=x_1^2+x_2^2+\nu(x_1+2x_2-5)\implies 2x_1+\nu=0,\;2x_2+2\nu=0\implies x_2=2x_1$. Substituting into $x_1+4x_1=5$ gives $x^*=(1,2)^T$.
-3. Unconstrained minimum is $x^*=3<5$, so the constraint $x-5\le 0$ is strictly inactive ($g(3)=-2<0$). By complementary slackness $\alpha^* g(x^*)=0$, we must have $\alpha^*=0$.
-4. $\kappa=100/1=100$; GD scales as $O(\kappa)=O(100)$ while accelerated momentum scales as $O(\sqrt\kappa)=O(10)$—roughly $10\times$ fewer iterations.
 
 **Further study:** [Boyd & Vandenberghe, Convex Optimization (Ch. 3 & 5)](https://web.stanford.edu/~boyd/cvxbook/), [CS229 Convex Optimization Review](https://cs229.stanford.edu/section/cs229-cvxopt.pdf).

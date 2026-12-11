@@ -25,7 +25,7 @@ Learn the mathematics underneath the entire CS229 Spring 2026 curriculum, beginn
 
 ## How to study
 
-Read each definition, work through the concrete example by hand, then reproduce the reasoning without looking. Every chapter ends with four exercises and explained answers. Finish the core sections before attempting sections labeled **Going deeper**.
+Read each definition, work through the concrete example by hand, then reproduce the reasoning without looking. Finish the core sections before attempting sections labeled **Going deeper**.
 
 ## Readiness checkpoints
 
@@ -39,7 +39,7 @@ Afterward, use the [quick prerequisite reference](../00-math-prerequisites.md) f
 
 ## Further study
 
-These are original teaching notes with original examples, exercises, and diagrams. Independent reference treatments:
+These are original teaching notes with original examples and diagrams. Independent reference treatments:
 
 - [Stanford CS229 Linear Algebra Review](https://cs229.stanford.edu/section/cs229-linalg.pdf)
 - [Stanford CS229 Probability Review](https://cs229.stanford.edu/section/cs229-prob.pdf)

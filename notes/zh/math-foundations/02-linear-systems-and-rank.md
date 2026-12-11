@@ -26,17 +26,28 @@ $$
 
 ![取决于秩的大小，矩阵变换可将平面保持为平面、压扁成一条直线，或彻底坍缩至零点。](../../figures/rank-transformations.png)
 
-## 用高斯消元计算秩
+## 用高斯消元计算秩与求解（为什么只做行变换？）
 
-初等行变换（交换两行、非零数乘某行、某行倍数加到另一行）均可逆，因此不改变矩阵的秩，也不改变增广矩阵 $[A\mid b]$ 的解集。以如下矩阵为例：
+**为什么高斯消元只在“行”之间算，不在“列”之间算？**
+- **每一行 = 一条完整等式约束：** 初等行变换（换行 $R_i\leftrightarrow R_j$、非零数乘 $R_i\leftarrow cR_i$、倍加消元 $R_i\leftarrow R_i+cR_j$）等价于两边**左乘**可逆阵 $E$（$Ax=b\iff EAx=Eb$），未知数 $x$ 的含义纹丝不动，因此**严格保持解集、零空间与列依赖关系不变**（但会改变列空间本身）。
+- **每一列 = 某个未知数 $x_j$ 的系数列：** 列变换等价于**右乘**可逆阵 $C$（$Ax=(AC)(C^{-1}x)$），虽然保持列空间不变，却会篡改未知数名字与解集！因此解方程**必须只做行变换**。
 
+**两阶段逐帧演示：** 设 $A=\begin{bmatrix}1&2&3\\2&4&6\\1&1&2\end{bmatrix}$ 与 $b=\begin{bmatrix}1\\2\\0\end{bmatrix}$，拼成增广矩阵 $[A\mid b]$：
+
+1. **阶段 1（向下消元 → 阶梯形 REF）：** 锁定第 1 列主元 `1`，做 $R_2\leftarrow R_2-2R_1$、$R_3\leftarrow R_3-R_1$，再换行 $R_2\leftrightarrow R_3$ 把非零元 `-1` 提到第 2 主元位：
 $$
-A=\begin{bmatrix}1&2&3\\2&4&6\\1&1&2\end{bmatrix}
-\;\xrightarrow{\text{行消元}}\;
-\operatorname{rref}(A)=\begin{bmatrix}1&0&1\\0&1&1\\0&0&0\end{bmatrix}.
+\left[\begin{array}{ccc|c}1&2&3&1\\2&4&6&2\\1&1&2&0\end{array}\right]
+\;\longrightarrow\;
+\left[\begin{array}{ccc|c}\mathbf{1}&2&3&1\\0&0&0&0\\0&-1&-1&-1\end{array}\right]
+\;\xrightarrow{R_2\leftrightarrow R_3}\;
+\left[\begin{array}{ccc|c}\mathbf{1}&2&3&1\\0&\mathbf{-1}&-1&-1\\0&0&0&0\end{array}\right].
+$$
+2. **阶段 2（主元归一 + 向上消元 → 行最简形 RREF）：** 做 $R_2\leftarrow -R_2$，再做 $R_1\leftarrow R_1-2R_2$ 把第 2 主元上方消零：
+$$
+\operatorname{rref}[A\mid b]=\left[\begin{array}{ccc|c}\mathbf{1}&0&1&-1\\0&\mathbf{1}&1&1\\0&0&0&0\end{array}\right].
 $$
 
-化简后出现 2 个主元，故秩为 $2$；对应的**原矩阵**前两列构成 $\mathcal C(A)$ 的一组基（注意行变换会改变列空间本身，必须回原矩阵取主元列）。
+从最终 RREF 可一秒读出四样信息：(1) 最后一行 `0=0` 无矛盾（有解；若出现 `[0 0 0 | 非零]` 则立刻无解）；(2) 有 2 个主元，故 $\operatorname{rank}(A)=2$，**回原矩阵 $A$** 取第 1、2 主元列得 $\mathcal C(A)$ 的基；(3) 令自由变量 $x_3=0$ 得特解 $x_p=(-1,1,0)^T$；(4) 齐次部分 $x_1+x_3=0,\;x_2+x_3=0$ 得零空间 $z=t(-1,-1,1)^T$。*(工程上阶段 1 即 $PA=LU$ 分解，搭配部分选主元防止浮点误差放大。)*
 
 ## 秩与自由变量（秩-零化度定理）
 
@@ -57,35 +68,28 @@ $n$ 个输入自由度一分为二：秩度量输出中可见的独立方向，�
 | 是否对**任意** $b\in\mathbb R^m$ 都有解？ | 行满秩 $\operatorname{rank}(A)=m$ |
 | 方阵是否可逆？ | 满秩，等价于 $\det A\ne 0$ |
 
-只要存在特解 $x_p$，全体解即为 $x=x_p+z$（$z\in\mathcal N(A)$）。
+只要存在特解 $x_p$，全体通解即为 $x=x_p+z$（$z\in\mathcal N(A)$）。
 
-## 进阶拓展：四个基本子空间
+### 通解 $x = x_p + tz$ 的两幅 3D 几何画面
+以上例通解 $x=(-1,1,0)^T + t(-1,-1,1)^T$ 为例：
+- **列/映射视角（平行投影光束）：** $x_p=(-1,1,0)^T$ 是目标 $b$ 只用列空间基 $\{a_1,a_2\}$ 拼出的唯一坐标；零空间基 $z=(-1,-1,1)^T$ 揭示了列冗余配方 $a_3=a_1+a_2$。矩阵 $A$ 把整个 3D 输入空间切成无数根平行于 $\mathcal N(A)$ 的直线，每根平行线（**仿射子空间** $x_p+\mathcal N(A)$，不过原点，锚点 $x_p$ 可任取线上一点）都被 $A$ 压扁到 2D 列空间上的同一点 $b$！
+- **行/方程视角（两平面相交平移）：** 第 2 行 $=2\times$ 第 1 行（重合平面），与第 3 行平面交出一条直线；齐次 $Ax=0$ 是过原点的交线 $\mathcal N(A)$，恢复 $b\ne 0$ 相当于把平面平行推出一段距离，交线随之整体平移成 $x_p+\mathcal N(A)$。
 
-设 $A\in\mathbb R^{m\times n}$ 的秩为 $r$，矩阵天然划分出四个子空间：
+## 进阶拓展：四个基本子空间与 $A=CR$ 瓶颈证明
 
-| 子空间 | 所在空间 | 维数 |
-| --- | --- | --- |
-| 列空间 $\mathcal C(A)$ | $\mathbb R^m$ | $r$ |
-| 行空间 $\mathcal C(A^T)$ | $\mathbb R^n$ | $r$ |
-| 零空间 $\mathcal N(A)$ | $\mathbb R^n$ | $n-r$ |
-| 左零空间 $\mathcal N(A^T)$ | $\mathbb R^m$ | $m-r$ |
+设 $A\in\mathbb R^{m\times n}$ 的秩为 $r$，矩阵把**输入世界 $\mathbb R^n$** 与**输出世界 $\mathbb R^m$** 各正交劈成两半：
 
-为何行秩恒等于列秩？消元等价于左乘可逆阵 $E$，保持列间线性相关性（$Ac=0\iff EAc=0$）；在阶梯形中主元列与非零行均恰等于主元个数。
+| 所在世界 | 空间 | 维数 | 核心含义与正交关系 |
+| --- | --- | --- | --- |
+| 输入 $\mathbb R^n$ | **行空间 $\mathcal C(A^T)$** | $r$ | $A$ 的行竖起即 $A^T$ 的列（$\{A^Ty\}$），是**有效输入区**；反向传播 $\bar a=W^T\bar z$ 永远落在此空间 |
+| 输入 $\mathbb R^n$ | **零空间 $\mathcal N(A)$** | $n-r$ | 盲区/冗余参数方向；因 $Ax=0$ 即 $x$ 与每行点积为 $0$，**严格满足 $\mathcal C(A^T)\perp\mathcal N(A)$** |
+| 输出 $\mathbb R^m$ | **列空间 $\mathcal C(A)$** | $r$ | 可达输出区 $\{Ax\}$；**$A$ 在行空间 $\leftrightarrow$ 列空间之间是严格一一对应（可逆双射）** |
+| 输出 $\mathbb R^m$ | **左零空间 $\mathcal N(A^T)$** | $m-r$ | 方程矛盾来源与最小二乘残差区（$A^Te=0$）；**严格满足 $\mathcal C(A)\perp\mathcal N(A^T)$** |
+
+- **重要纠偏：** **行空间与列空间并不垂直！** 它们通常根本不在同一个维度的房间（$\mathbb R^n$ vs. $\mathbb R^m$）；真正垂直的是各自房间里的正交补对：$\mathcal C(A^T)\perp\mathcal N(A)$ 与 $\mathcal C(A)\perp\mathcal N(A^T)$。
+- **为何行秩恒等于列秩（$A=CR$ 信息瓶颈证明）：** 取列空间 $r$ 个基列排成 $C\in\mathbb R^{m\times r}$，则 $A$ 的每列都是 $C$ 的线性组合，故 $A=CR$（$R\in\mathbb R^{r\times n}$）。换按行看，$A$ 的每一行都是 $R$ 那 $r$ 个行的线性组合 $\implies$ 行空间维数 $\le r$；对 $A^T$ 同理得反向不等式，故两者必相等！物理上，行空间与列空间共享同一个宽度为 $r$ 的信息瓶颈通道（例如 $A=\begin{bmatrix}1\\2\end{bmatrix}\begin{bmatrix}1&2&3\end{bmatrix}$ 中间只传递 $1$ 个标量）。
 
 **CS229 联系：** 重复或高度共线的特征列会制造非平凡零空间，导致即便训练样本极多，最小二乘权重也无法唯一确定。
 
-## 练习
-
-1. 求 $B=\begin{bmatrix}1&2\\2&4\end{bmatrix}$ 的秩与零空间的一组基。
-2. 若 $4\times 6$ 矩阵秩为 $3$，其零化度是多少？相容方程组的通解含几个自由参数？
-3. $C=\begin{bmatrix}1&2\\2&4\\0&1\end{bmatrix}$ 是否列满秩？对任意 $b\in\mathbb R^3$，$Cx=b$ 是否总有解？
-4. 实系数线性方程组能否恰好拥有两个不同解？请说明理由。
-
-### 参考答案
-
-1. 秩为 $1$；由 $x_1+2x_2=0$，零空间基为 $\{(-2,1)^T\}$。
-2. 零化度 $6-3=3$；含 $3$ 个自由参数。
-3. 是，两列线性无关故秩为 $2$；不是，列空间仅是 $\mathbb R^3$ 中的二维平面（须满足 $b_2=2b_1$）。
-4. 不能。若有两不同解 $x_1\ne x_2$，则对任意实数 $t$，$x_1+t(x_2-x_1)$ 均为解，必有无穷多解。
 
 **延伸阅读：** [MIT 线性方程组与四子空间](https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/ax-b-and-the-four-subspaces/)、[Stanford 线代讲义 §§3.6–3.9](https://cs229.stanford.edu/section/cs229-linalg.pdf)。
